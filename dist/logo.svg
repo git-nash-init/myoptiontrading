@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 40" fill="none">
+  <!-- My Option Trading - Text Only Logo -->
+  <text x="0" y="28" 
+        font-family="Inter, system-ui, -apple-system, sans-serif" 
+        font-size="24" 
+        font-weight="700" 
+        fill="#FFFFFF">My Option <tspan fill="#BFF549">Trading</tspan></text>
+</svg>
