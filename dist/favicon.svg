@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <!-- MOT Favicon - Text Only -->
+  <text x="50%" y="50%" 
+        dominant-baseline="middle"
+        text-anchor="middle"
+        font-family="Inter, system-ui, -apple-system, sans-serif" 
+        font-size="22" 
+        font-weight="700" 
+        fill="#BFF549">MOT</text>
+</svg>

@@ -300,6 +300,29 @@
         </footer>
     </div>
     <script type="module" src="/main.js"></script>
+  <!-- Time Machine scroll reporter: when this site is shown inside another page
+       (the Time Machine on avinashthakur.com), tell that page which way the
+       visitor is scrolling. Only the direction is sent. Does nothing when the
+       site is opened on its own. -->
+  <script>
+    (function () {
+      if (window.parent === window) return;
+      var last = new WeakMap();
+      last.set(document, window.scrollY);
+      window.addEventListener("scroll", function (event) {
+        var target = event.target;
+        if (!target) return;
+        var y = target === document ? window.scrollY : target.scrollTop;
+        if (typeof y !== "number") return;
+        var before = last.get(target);
+        if (before === undefined) { last.set(target, y); return; }
+        var moved = y - before;
+        if (Math.abs(moved) < 8) return;
+        last.set(target, y);
+        window.parent.postMessage({ type: "time-machine:scroll", dir: moved > 0 ? "down" : "up" }, "*");
+      }, { capture: true, passive: true });
+    })();
+  </script>
 </body>
 
 </html>

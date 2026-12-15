@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description"
+        content="Live NSE Option Chain OI & Tick Data Dashboard — powered by Angel One SmartAPI. Real-time open interest heatmaps, PCR, and intraday price charts." />
+    <title>Live Dashboard | myoptiontrading</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+  <script type="module" crossorigin src="/assets/dashboard-z73KEWfQ.js"></script>
+  <link rel="modulepreload" crossorigin href="/assets/modulepreload-polyfill-B5Qt9EMX.js">
+  <link rel="stylesheet" crossorigin href="/assets/dashboard-B245VMNL.css">
+</head>
+
+<body>
+    <!-- ═══════════════════════════════════════════ LOGIN SCREEN ═══════════════════════════════════════════ -->
+    <div id="login-screen">
+        <div class="login-brand">
+            <a href="/" class="login-back-link">← Back to Home</a>
+            <div class="brand-icon">
+                <svg viewBox="0 0 24 24">
+                    <polyline points="22 7 13.5 15.5 8.5 10.5 2 17" />
+                    <polyline points="16 7 22 7 22 13" />
+                </svg>
+            </div>
+            <div class="brand-name">My <em>Option Trade</em> Dashboard</div>
+            <div class="brand-tag">NSE Live OI &amp; Tick Data &middot; Powered by Angel One SmartAPI</div>
+        </div>
+        <div class="login-box">
+            <div class="login-title">Connect Your Live Feed</div>
+            <div class="login-sub">Enter your Angel One SmartAPI credentials below</div>
+            <div class="form-group">
+                <label for="inp-apikey">API Key (X-PrivateKey)</label>
+                <input type="text" id="inp-apikey" placeholder="e.g. aBcD1234EfGh5678" />
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="inp-client">Client Code</label>
+                    <input type="text" id="inp-client" placeholder="A123456" />
+                </div>
+                <div class="form-group">
+                    <label for="inp-pass">Password (PIN)</label>
+                    <input type="password" id="inp-pass" placeholder="4-digit PIN" />
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="inp-totp">TOTP (Authenticator Code)</label>
+                <input type="text" id="inp-totp" placeholder="6-digit code" maxlength="6" />
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="inp-index">Index</label>
+                    <input type="text" id="inp-index" value="NIFTY" />
+                </div>
+                <div class="form-group">
+                    <label for="inp-expiry">Expiry Date</label>
+                    <input type="text" id="inp-expiry" placeholder="29 May 2025" />
+                </div>
+            </div>
+            <div class="login-spinner" id="login-spinner"><span class="spinner"></span>Authenticating with Angel
+                One...</div>
+            <div class="login-err" id="login-err"></div>
+            <div class="divider"></div>
+            <button class="db-btn db-btn-primary" id="btn-connect">🔌 Connect Live Feed</button>
+            <button class="db-btn db-btn-mock" id="btn-mock">▶ Use Mock / Demo Data (No Login)</button>
+            <div class="login-note"><b>⚠ CORS Note:</b> Open via a local server, not from your desktop directly.<br>
+                Run: <code>npx vite</code> then open <code>http://localhost:5173/dashboard.html</code><br>
+                Your credentials are sent <b>only to Angel One's API</b>.</div>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════ DASHBOARD SCREEN ═══════════════════════════════════════════ -->
+    <div id="dashboard-screen">
+        <div class="top-bar">
+            <div style="display:flex;align-items:center">
+                <div class="brand-strip">
+                    <div class="brand-strip-icon">
+                        <svg viewBox="0 0 24 24">
+                            <polyline points="22 7 13.5 15.5 8.5 10.5 2 17" />
+                            <polyline points="16 7 22 7 22 13" />
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="brand-strip-name">My <em>Option Trade</em> Dashboard</div>
+                        <div class="brand-strip-sub">NSE Live OI &amp; Tick Data</div>
+                    </div>
+                </div>
+            </div>
+            <div class="hdr-center">
+                <span class="index-pill" id="hdr-index">NIFTY 50</span>
+                <span class="spot-price" id="spot-price">—</span>
+                <span class="spot-chg" id="spot-chg">—</span>
+            </div>
+            <div class="hdr-right">
+                <span class="db-badge" id="ws-badge"><span class="dot"></span>WS</span>
+                <span class="db-badge" id="rest-badge">REST</span>
+                <span class="db-badge" id="mode-badge">—</span>
+                <span class="clock" id="live-clock">—</span>
+                <a href="/" class="home-btn">🏠 Home</a>
+                <button class="logout-btn" id="btn-logout">⏻ Logout</button>
+            </div>
+        </div>
+
+        <div class="main">
+            <div class="metric-row">
+                <div class="mcard call">
+                    <div class="mcard-lbl">Total Call OI</div>
+                    <div class="mcard-val val-red" id="total-call">—</div>
+                    <div class="mcard-sub">Across all strikes</div>
+                </div>
+                <div class="mcard put">
+                    <div class="mcard-lbl">Total Put OI</div>
+                    <div class="mcard-val val-green" id="total-put">—</div>
+                    <div class="mcard-sub">Across all strikes</div>
+                </div>
+                <div class="mcard pcr">
+                    <div class="mcard-lbl">PCR (OI)</div>
+                    <div class="mcard-val val-lime" id="pcr-val">—</div>
+                    <div class="mcard-sub" id="pcr-lbl">Put / Call Ratio</div>
+                </div>
+                <div class="mcard pain">
+                    <div class="mcard-lbl">Max Pain Strike</div>
+                    <div class="mcard-val val-amber" id="max-pain">—</div>
+                    <div class="mcard-sub">Highest OI concentration</div>
+                </div>
+                <div class="mcard tps">
+                    <div class="mcard-lbl">Ticks / sec</div>
+                    <div class="mcard-val val-purple" id="tps-val">0</div>
+                    <div class="mcard-sub" id="tick-total">0 total ticks</div>
+                </div>
+            </div>
+
+            <div class="mid-row">
+                <div class="panel">
+                    <div class="panel-hdr">
+                        <span class="panel-title">⚡ Tick-by-Tick Trade Feed</span>
+                        <div class="panel-meta">
+                            <span class="db-badge badge-ws" style="font-size:9px"><span
+                                    class="dot"></span>WebSocket</span>
+                            <span id="tick-feed-count">0 ticks</span>
+                        </div>
+                    </div>
+                    <div class="tick-scroll">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Time</th>
+                                    <th>Symbol</th>
+                                    <th>LTP</th>
+                                    <th>Chg</th>
+                                    <th>Qty</th>
+                                    <th>Side</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tick-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="panel">
+                    <div class="panel-hdr">
+                        <span class="panel-title">🔥 OI Heatmap — Strike Wise</span>
+                        <div class="panel-meta">
+                            <span style="color:var(--db-red);font-weight:700">■ Call OI</span>
+                            <span style="color:var(--db-green);font-weight:700">■ Put OI</span>
+                            <span class="db-badge badge-rest" style="font-size:9px">REST 2s</span>
+                        </div>
+                    </div>
+                    <div class="oi-hdr-row">
+                        <div style="flex:1;text-align:right;padding-right:6px">Call OI &nbsp;Δ&nbsp; Bar</div>
+                        <div style="min-width:52px;text-align:center">Strike</div>
+                        <div style="flex:1;padding-left:6px">Bar &nbsp;Δ&nbsp; Put OI</div>
+                    </div>
+                    <div class="oi-scroll" id="oi-heatmap"></div>
+                </div>
+            </div>
+
+            <div class="chart-row">
+                <div class="panel">
+                    <div class="panel-hdr">
+                        <span class="panel-title">📊 OI by Strike — Call vs Put</span>
+                        <div class="panel-meta">in thousands (K)</div>
+                    </div>
+                    <div class="chart-body">
+                        <div class="legend">
+                            <div class="leg">
+                                <div class="leg-box" style="background:var(--db-red)"></div>Call OI
+                            </div>
+                            <div class="leg">
+                                <div class="leg-box" style="background:var(--db-green)"></div>Put OI
+                            </div>
+                        </div>
+                        <div style="position:relative;height:200px"><canvas id="oi-chart" role="img"
+                                aria-label="Grouped bar chart of Call and Put Open Interest per NIFTY strike"></canvas>
+                        </div>
+                    </div>
+                </div>
+                <div class="panel">
+                    <div class="panel-hdr">
+                        <span class="panel-title">📈 NIFTY Spot Price — Intraday</span>
+                        <div class="panel-meta"><span class="db-badge badge-live" style="font-size:9px"><span
+                                    class="dot"></span>Live</span></div>
+                    </div>
+                    <div class="chart-body">
+                        <div class="legend">
+                            <div class="leg">
+                                <div class="leg-box" style="background:var(--db-lime)"></div>NIFTY
+                            </div>
+                            <div class="leg">
+                                <div class="leg-box" style="background:var(--db-amber);opacity:0.7"></div>Open: <span
+                                    id="open-val">—</span>
+                            </div>
+                        </div>
+                        <div style="position:relative;height:200px"><canvas id="price-chart" role="img"
+                                aria-label="NIFTY 50 intraday spot price line chart"></canvas></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="bot-bar">
+            <div style="display:flex;align-items:center;gap:6px"><span class="dot"
+                    style="background:var(--db-lime)"></span><span id="conn-status">Connecting…</span></div>
+            <div style="display:flex;gap:14px"><span>Exchange: <b>NSE / NFO</b></span><span>Index: <b
+                        id="bot-index">NIFTY</b></span><span>Expiry: <b id="bot-expiry">—</b></span><span>ATM: <b
+                        id="bot-atm">—</b></span></div>
+            <div><a href="#" id="btn-show-log"
+                    style="color:var(--db-text3);text-decoration:none;font-family:var(--db-font-mono)">📋 Show
+                    Log</a></div>
+        </div>
+    </div>
+
+    <div class="conn-log" id="conn-log">
+        <div class="conn-log-title">Connection Log <span style="float:right;cursor:pointer;color:var(--db-text3)"
+                id="btn-close-log">✕</span></div>
+        <div id="log-lines"></div>
+    </div>
+
+  <!-- Time Machine scroll reporter: when this site is shown inside another page
+       (the Time Machine on avinashthakur.com), tell that page which way the
+       visitor is scrolling. Only the direction is sent. Does nothing when the
+       site is opened on its own. -->
+  <script>
+    (function () {
+      if (window.parent === window) return;
+      var last = new WeakMap();
+      last.set(document, window.scrollY);
+      window.addEventListener("scroll", function (event) {
+        var target = event.target;
+        if (!target) return;
+        var y = target === document ? window.scrollY : target.scrollTop;
+        if (typeof y !== "number") return;
+        var before = last.get(target);
+        if (before === undefined) { last.set(target, y); return; }
+        var moved = y - before;
+        if (Math.abs(moved) < 8) return;
+        last.set(target, y);
+        window.parent.postMessage({ type: "time-machine:scroll", dir: moved > 0 ? "down" : "up" }, "*");
+      }, { capture: true, passive: true });
+    })();
+  </script>
+</body>
+
+</html>
